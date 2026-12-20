@@ -1,0 +1,45 @@
+services:
+  shop:
+    build: .
+    # Claude Code のサンドボックス（bubblewrap）が、コンテナの中で囲いを作れるようにする
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    working_dir: /workspace
+    environment:
+      DB_HOST: db
+      DB_NAME: workshop
+      DB_USER: shop
+      DB_PASSWORD: local-shop
+      # 研修の間に Claude Code が勝手に新しい版へ更新しないようにする（全員を同じ版にそろえる）
+      DISABLE_AUTOUPDATER: "1"
+      # GitHub Copilot CLI も同じく、研修の間は新しい版に入れ替わらないようにする
+      COPILOT_AUTO_UPDATE: "false"
+      # git diff や git log の結果を、ページ送りの画面（(END) と出て q で抜ける画面）にせず、そのまま表示する
+      GIT_PAGER: cat
+    volumes:
+      - .:/workspace
+    ports:
+      - "127.0.0.1:${SHOP_PORT:-8080}:8080"
+      - "127.0.0.1:${PROD_PORT:-8081}:8081"
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["php", "-S", "0.0.0.0:8080", "-t", "public"]
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: workshop
+      MARIADB_USER: shop
+      MARIADB_PASSWORD: local-shop
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - shop-data:/var/lib/mysql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 4s
+      retries: 40
+volumes:
+  shop-data: {}
