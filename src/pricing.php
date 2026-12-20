@@ -8,6 +8,7 @@ function unitPrice(int $base, string $taxClass): int
 
 function shippingFee(int $subtotal): int
 {
+    $subtotal = intdiv($subtotal * 100, 110); // 税抜の金額に直してから判定する
     return $subtotal >= 5000 ? 0 : 880;
 }
 
