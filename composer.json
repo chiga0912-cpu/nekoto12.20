@@ -1,0 +1,20 @@
+{
+  "name": "workshop/kagawa-ec",
+  "description": "さぬきセレクトの研修用ECサイト",
+  "type": "project",
+  "require": {
+    "php": "^8.3",
+    "ext-mbstring": "*",
+    "ext-pdo_mysql": "*"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^11.5",
+    "phpstan/phpstan": "^2.1"
+  },
+  "scripts": {
+    "check": [
+      "phpunit tests",
+      "phpstan analyse --no-progress"
+    ]
+  }
+}

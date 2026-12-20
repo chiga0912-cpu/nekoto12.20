@@ -1,0 +1,24 @@
+<?php $order = $confirmation['order']; ?>
+<h1>注文 #<?= h($order['id']) ?></h1>
+<p>ご注文者　<?= h($order['customer']) ?></p>
+<p>
+    <?php if (isset($order['ordered_at'])): ?><?= h($order['ordered_at']) ?>　<?php endif; ?>
+    <?= h($order['status']) ?>
+</p>
+<section class="summary wide">
+    <h2>ご注文明細</h2>
+    <?php foreach ($order['items'] as $item): ?>
+        <p><?= h($item['name']) ?> × <?= h($item['quantity']) ?>
+            <b><?= yen($item['unit_price'] * $item['quantity']) ?></b></p>
+    <?php endforeach; ?>
+    <?php showOrderAmounts($order); ?>
+</section>
+<?php if (isset($order['payment_reference'])): ?>
+    <p>ダミー決済受付番号　<?= h($order['payment_reference']) ?></p>
+<?php endif; ?>
+<h2>お届け先</h2>
+<p><?= h($order['address']) ?></p>
+<p>希望日　<?= h($order['delivery_date'] ?? '指定なし') ?></p>
+<?php if ($order['note'] !== ''): ?>
+    <p class="delivery-note">配送メモ　<?= h($confirmation['delivery_note']) ?></p>
+<?php endif; ?>

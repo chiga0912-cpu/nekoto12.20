@@ -1,0 +1,30 @@
+{
+  "name": "さぬきセレクト",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "shop",
+  "workspaceFolder": "/workspace",
+  "overrideCommand": false,
+  "remoteEnv": {
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C.UTF-8"
+  },
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "22"
+    }
+  },
+  "forwardPorts": [
+    8080,
+    8081
+  ],
+  "portsAttributes": {
+    "8080": {
+      "label": "作業用のお店"
+    },
+    "8081": {
+      "label": "本番に見立てたお店"
+    }
+  },
+  "postCreateCommand": "bash bin/setup.sh && npm install -g @anthropic-ai/claude-code@2.1.346 @openai/codex@0.177.4 @github/copilot@1.0.126 && bash .devcontainer/trust-ai-tools.sh"
+}
