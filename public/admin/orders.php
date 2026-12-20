@@ -40,7 +40,8 @@ pageStart('注文・発送管理');
         <p><?= h($row['note']) ?></p>
         <?php if ($row['gift_fee'] > 0): ?><p><b>のし付きギフト包装</b></p><?php endif; ?>
         <?php if ($row['coupon_code'] !== null): ?><p>クーポン <?= h($row['coupon_code']) ?>　値引き −<?= yen((int) $row['discount']) ?></p><?php endif; ?>
-        <p><?= yen($row['subtotal'] - $row['discount'] + $row['shipping'] + $row['gift_fee']) ?>　<?= h($row['ordered_at']) ?></p>
+        <?php if ($row['chilled_fee'] > 0): ?><p><b>クール便</b>　<?= yen((int) $row['chilled_fee']) ?></p><?php endif; ?>
+        <p><?= yen(storedOrderTotal($row)) ?>　<?= h($row['ordered_at']) ?></p>
     </div>
     <form class="inline" method="post"><?= csrfField() ?>
         <input type="hidden" name="id" value="<?= $row['id'] ?>">

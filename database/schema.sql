@@ -33,6 +33,7 @@ CREATE TABLE orders (
     gift_fee INT UNSIGNED NOT NULL DEFAULT 0,
     discount INT UNSIGNED NOT NULL DEFAULT 0,
     coupon_code VARCHAR(20) NULL,
+    chilled_fee INT UNSIGNED NOT NULL DEFAULT 0,
     status VARCHAR(20) NOT NULL DEFAULT '受付済み',
     INDEX (member_id, id),
     FOREIGN KEY (member_id) REFERENCES members(id)

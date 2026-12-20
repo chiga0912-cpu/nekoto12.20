@@ -22,11 +22,13 @@ if (
         echo "orders テーブルに gift_fee 列を追加しました。\n";
     }
     // クーポンの値引き額（税込）と使ったコード。値引き前の商品合計は subtotal に残す。
-    $couponColumns = [
+    // クール便料金（税込）は通常の送料と分けて持つ。この列より前の注文は請求していないので0円のまま。
+    $addedColumns = [
         'discount' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee',
         'coupon_code' => 'VARCHAR(20) NULL AFTER discount',
+        'chilled_fee' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER coupon_code',
     ];
-    foreach ($couponColumns as $column => $definition) {
+    foreach ($addedColumns as $column => $definition) {
         $hasColumn = query(
             "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = ?",
             [$column],

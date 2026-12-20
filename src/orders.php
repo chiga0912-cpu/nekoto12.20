@@ -26,7 +26,8 @@ function cartSignature(array $rows): string
 {
     $lines = [];
     foreach ($rows as $row) {
-        $lines[] = [$row['id'], $row['unit'], $row['quantity']];
+        // 冷蔵かどうかでクール便料金が変わるので、価格と同じく見積もりに含める。
+        $lines[] = [$row['id'], $row['unit'], $row['quantity'], (int) (bool) $row['chilled']];
     }
     return hash('sha256', serialize($lines));
 }
@@ -74,12 +75,13 @@ function createOrder(
             'subtotal' => $subtotal,
             'discount' => $discount,
             'shipping' => $shipping,
+            'chilled_fee' => $chilledFee,
             'gift_fee' => $giftFee,
             'total' => $total,
         ] = orderTotals($rows, $giftWrap, $coupon);
         $reference = dummyPayment($key, $total);
         query(
-            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping,gift_fee,discount,coupon_code) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?)',
+            'INSERT INTO orders (member_id,checkout_key,payment_reference,ordered_at,address,delivery_date,note,subtotal,shipping,gift_fee,discount,coupon_code,chilled_fee) VALUES (?,?,?,NOW(),?,?,?,?,?,?,?,?,?)',
             [
                 $member,
                 $key,
@@ -92,6 +94,7 @@ function createOrder(
                 $giftFee,
                 $discount,
                 $coupon !== '' ? $coupon : null,
+                $chilledFee,
             ],
         );
         $id = (int) $pdo->lastInsertId();
@@ -111,6 +114,7 @@ function createOrder(
             $total .
             " 円\n" .
             ($coupon !== '' ? "クーポン $coupon 値引き $discount 円\n" : '') .
+            ($chilledFee > 0 ? "クール便料金 $chilledFee 円を含みます。\n" : '') .
             ($giftFee > 0 ? "のし付きギフト包装 $giftFee 円を含みます。\n" : '') .
             "決済方法：研修用ダミー決済\n";
         if (file_put_contents($receipt, $mail, LOCK_EX) !== strlen($mail)) {
