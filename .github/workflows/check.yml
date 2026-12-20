@@ -1,0 +1,45 @@
+name: 店舗の検証
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: composer check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: workshop
+          MARIADB_USER: shop
+          MARIADB_PASSWORD: local-shop
+          MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=3s --health-timeout=4s --health-retries=40
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: workshop
+      DB_USER: shop
+      DB_PASSWORD: local-shop
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea # v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring, dom
+          tools: composer:v2
+          coverage: none
+      - run: bash bin/setup.sh
+      - run: composer run-script check

@@ -1,0 +1,9 @@
+--- a/src/orders.php
++++ b/src/orders.php
+@@ -62 +62,5 @@
+-        $shipping = shippingFee($subtotal);
++        $netSubtotal = 0;
++        foreach ($rows as $row) {
++            $netSubtotal += $row['base_price'] * $row['quantity'];
++        }
++        $shipping = shippingFee($netSubtotal);
