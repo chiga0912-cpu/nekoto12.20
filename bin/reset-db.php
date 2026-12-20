@@ -21,6 +21,21 @@ if (
         $pdo->exec('ALTER TABLE orders ADD COLUMN gift_fee INT UNSIGNED NOT NULL DEFAULT 0 AFTER shipping');
         echo "orders テーブルに gift_fee 列を追加しました。\n";
     }
+    // クーポンの値引き額（税込）と使ったコード。値引き前の商品合計は subtotal に残す。
+    $couponColumns = [
+        'discount' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER gift_fee',
+        'coupon_code' => 'VARCHAR(20) NULL AFTER discount',
+    ];
+    foreach ($couponColumns as $column => $definition) {
+        $hasColumn = query(
+            "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'orders' AND column_name = ?",
+            [$column],
+        )->fetchColumn();
+        if (!$hasColumn) {
+            $pdo->exec("ALTER TABLE orders ADD COLUMN $column $definition");
+            echo "orders テーブルに $column 列を追加しました。\n";
+        }
+    }
     // 初期データで税区分を誤って登録していた地酒を直す。過去の注文に記録した金額は変えない。
     $fixedSake = query(
         "UPDATE products SET tax_class = 'お酒', revision = revision + 1 WHERE name = '香川の地酒（720ml）' AND category = '地酒' AND tax_class = '食品'",

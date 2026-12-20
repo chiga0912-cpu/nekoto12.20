@@ -19,15 +19,15 @@ if (!$cart) {
     redirect('/cart.php');
 }
 $rows = cartRows($cart);
-$subtotal = 0;
-foreach ($rows as $row) {
-    $subtotal += $row['unit'] * $row['quantity'];
-}
+// クーポンはカートで適用したものを使う。1注文に1枚。
+$coupon = is_string($_SESSION['coupon'] ?? null) ? $_SESSION['coupon'] : '';
 $address = input($_POST, 'address');
 $date = input($_POST, 'delivery_date');
 $note = input($_POST, 'note');
 $giftWrap = input($_POST, 'gift_wrap') === '1';
-$shipping = shippingFee($subtotal);
+// 画面の金額は、注文確定（createOrder）と同じ orderTotals() で計算する。
+$plain = orderTotals($rows, false, $coupon);
+$wrapped = orderTotals($rows, true, $coupon);
 $tomorrow = (new DateTimeImmutable('tomorrow'))->format('Y-m-d');
 $error = '';
 if ($post) {
@@ -49,8 +49,9 @@ if ($post) {
                 $date,
                 $note,
                 $giftWrap,
+                $coupon,
             );
-            unset($_SESSION['cart'], $_SESSION['checkout']);
+            unset($_SESSION['cart'], $_SESSION['checkout'], $_SESSION['coupon']);
             redirect('/order.php?id=' . $id);
         } catch (DomainException $e) {
             $error = $e->getMessage();
@@ -86,11 +87,14 @@ pageStart('注文手続き');
         <h2>注文内容</h2><?php foreach ($rows as $row): ?><p><?= h($row['name']) ?> × <?= $row['quantity'] ?>
             <b><?= yen($row['unit'] * $row['quantity']) ?></b></p>
         <?php endforeach; ?>
-        <p>送料 <b><?= yen($shipping) ?></b></p>
+        <?php if ($coupon !== ''): ?>
+        <p>クーポン値引き（<?= h($coupon) ?>） <b>−<?= yen($plain['discount']) ?></b></p>
+        <?php endif; ?>
+        <p>送料 <b><?= yen($plain['shipping']) ?></b></p>
         <?php // 包装の選択に合わせて、どちらか一方の合計だけを表示する（shop.css の .gift-on / .gift-off）。 ?>
         <p class="gift-on">のし付きギフト包装 <b><?= yen(giftFee(true)) ?></b></p>
-        <p class="gift-off">お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
-        <p class="gift-on">お支払い合計 <strong><?= yen($subtotal + $shipping + giftFee(true)) ?></strong></p>
+        <p class="gift-off">お支払い合計 <strong><?= yen($plain['total']) ?></strong></p>
+        <p class="gift-on">お支払い合計 <strong><?= yen($wrapped['total']) ?></strong></p>
     </section>
 </div>
 <?php pageEnd(); ?>

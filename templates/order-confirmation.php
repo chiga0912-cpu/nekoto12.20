@@ -11,6 +11,9 @@
         <p><?= h($item['name']) ?> × <?= h($item['quantity']) ?>
             <b><?= yen($item['unit_price'] * $item['quantity']) ?></b></p>
     <?php endforeach; ?>
+    <?php if (($order['coupon_code'] ?? null) !== null): ?>
+        <p>クーポン値引き（<?= h($order['coupon_code']) ?>） <b>−<?= yen((int) $order['discount']) ?></b></p>
+    <?php endif; ?>
     <p>送料 <b><?= yen((int) $order['shipping']) ?></b></p>
     <?php if ((int) ($order['gift_fee'] ?? 0) > 0): ?>
         <p>のし付きギフト包装 <b><?= yen((int) $order['gift_fee']) ?></b></p>

@@ -109,7 +109,7 @@ function requireMember(bool $staff = false): array
 function signIn(int $id, string $passwordHash): void
 {
     if (isset($_SESSION['member_id']) && $_SESSION['member_id'] !== $id) {
-        unset($_SESSION['cart']);
+        unset($_SESSION['cart'], $_SESSION['coupon']);
     }
     session_regenerate_id(true);
     unset($_SESSION['csrf'], $_SESSION['checkout']);
