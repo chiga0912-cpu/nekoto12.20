@@ -57,10 +57,16 @@ pageStart('カート');
         <button name="action" value="remove" class="link" formnovalidate>削除</button>
     </form>
 </article>
-<?php endforeach; $shipping = shippingFee($subtotal); ?>
+<?php endforeach; $shipping = shippingFee($subtotal);
+// 送料無料になる商品合計（税込）。判定そのものは src/pricing.php の shippingFee() が行う。
+$freeShippingFrom = 5000;
+$untilFree = $freeShippingFrom - $subtotal; ?>
 <section class="summary">
     <p>商品合計 <b><?= yen($subtotal) ?></b></p>
     <p>送料 <b><?= yen($shipping) ?></b></p>
+<?php if ($shipping > 0 && $untilFree > 0): ?>
+    <p>あと<?= number_format($untilFree) ?>円で送料無料</p>
+<?php endif; ?>
     <p>お支払い合計 <strong><?= yen($subtotal + $shipping) ?></strong></p>
     <a class="button" href="/checkout.php">注文手続きへ</a>
 </section>
