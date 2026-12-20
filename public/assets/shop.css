@@ -489,3 +489,9 @@ th {
     font-size: 0.95rem;
   }
 }
+
+/* 注文手続き：ギフト包装のチェックに合わせて、包装料と合計の表示を切り替える */
+.columns:has(#gift-wrap:checked) .gift-off,
+.columns:not(:has(#gift-wrap:checked)) .gift-on {
+  display: none;
+}

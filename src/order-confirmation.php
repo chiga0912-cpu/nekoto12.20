@@ -9,7 +9,7 @@ function orderConfirmation(int $viewerId, array $order): ?array
 
     return [
         'order' => $order,
-        'total' => $order['subtotal'] + $order['shipping'],
+        'total' => $order['subtotal'] + $order['shipping'] + (int) ($order['gift_fee'] ?? 0),
         'delivery_note' => $order['note'],
     ];
 }
