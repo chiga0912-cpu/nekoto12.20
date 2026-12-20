@@ -91,6 +91,9 @@ pageStart('注文手続き');
         <p>クーポン値引き（<?= h($coupon) ?>） <b>−<?= yen($plain['discount']) ?></b></p>
         <?php endif; ?>
         <p>送料 <b><?= yen($plain['shipping']) ?></b></p>
+        <?php if ($plain['chilled_fee'] > 0): ?>
+        <p>クール便料金（冷蔵商品） <b><?= yen($plain['chilled_fee']) ?></b></p>
+        <?php endif; ?>
         <?php // 包装の選択に合わせて、どちらか一方の合計だけを表示する（shop.css の .gift-on / .gift-off）。 ?>
         <p class="gift-on">のし付きギフト包装 <b><?= yen(giftFee(true)) ?></b></p>
         <p class="gift-off">お支払い合計 <strong><?= yen($plain['total']) ?></strong></p>

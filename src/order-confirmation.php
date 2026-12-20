@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/pricing.php';
 
 function orderConfirmation(int $viewerId, array $order): ?array
 {
@@ -10,8 +11,8 @@ function orderConfirmation(int $viewerId, array $order): ?array
 
     return [
         'order' => $order,
-        // subtotal は値引き前の商品合計。見本の注文には gift_fee と discount がない。
-        'total' => $order['subtotal'] - (int) ($order['discount'] ?? 0) + $order['shipping'] + (int) ($order['gift_fee'] ?? 0),
+        // 注文確定時に保存した金額から計算する。後から商品の冷蔵区分が変わっても、合計は変わらない。
+        'total' => storedOrderTotal($order),
         'delivery_note' => $order['note'],
     ];
 }

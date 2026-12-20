@@ -15,6 +15,9 @@
         <p>クーポン値引き（<?= h($order['coupon_code']) ?>） <b>−<?= yen((int) $order['discount']) ?></b></p>
     <?php endif; ?>
     <p>送料 <b><?= yen((int) $order['shipping']) ?></b></p>
+    <?php if ((int) ($order['chilled_fee'] ?? 0) > 0): ?>
+        <p>クール便料金 <b><?= yen((int) $order['chilled_fee']) ?></b></p>
+    <?php endif; ?>
     <?php if ((int) ($order['gift_fee'] ?? 0) > 0): ?>
         <p>のし付きギフト包装 <b><?= yen((int) $order['gift_fee']) ?></b></p>
     <?php endif; ?>

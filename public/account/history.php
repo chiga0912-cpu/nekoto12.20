@@ -7,7 +7,7 @@ $pages = max(1, (int) ceil($count / 20));
 $page = min(integer(input($_GET, 'page')) ?? 1, $pages);
 $offset = ($page - 1) * 20;
 $rows = query(
-    "SELECT id, ordered_at, subtotal+shipping+gift_fee-discount AS total,status FROM orders WHERE member_id=? ORDER BY id DESC LIMIT 20 OFFSET $offset",
+    "SELECT id, ordered_at, subtotal+shipping+chilled_fee+gift_fee-discount AS total,status FROM orders WHERE member_id=? ORDER BY id DESC LIMIT 20 OFFSET $offset",
     [$member['id']],
 );
 pageStart('注文履歴');

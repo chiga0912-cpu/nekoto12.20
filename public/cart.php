@@ -90,6 +90,9 @@ $untilFree = $freeShippingFrom - ($subtotal - $discount); ?>
 <?php if ($shipping > 0 && $untilFree > 0): ?>
     <p><?= $coupon !== '' ? '値引き後の商品合計があと' : 'あと' ?><?= number_format($untilFree) ?>円で送料無料</p>
 <?php endif; ?>
+<?php if ($totals['chilled_fee'] > 0): ?>
+    <p>クール便料金（冷蔵商品） <b><?= yen($totals['chilled_fee']) ?></b></p>
+<?php endif; ?>
     <p>お支払い合計 <strong><?= yen($totals['total']) ?></strong></p>
     <form class="inline" method="post"><?= csrfField() ?>
 <?php if ($coupon === ''): ?>
