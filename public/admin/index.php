@@ -11,6 +11,7 @@ pageStart('商品管理');
 <nav class="actions">
     <a class="button" href="/admin/product.php">商品を登録</a>
     <a href="/admin/orders.php">注文・発送管理へ</a>
+    <a href="/admin/sales.php">月別売上集計へ</a>
 </nav>
 <form class="inline" method="get">
     <label>商品名
