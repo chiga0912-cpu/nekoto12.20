@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(/.env)",
+      "Read(/private/order-research.csv)",
+      "Edit(/.env)",
+      "Edit(/private/order-research.csv)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "enableWeakerNestedSandbox": true,
+    "allowUnsandboxedCommands": false,
+    "filesystem": {
+      "denyRead": [
+        "./.env",
+        "./private/order-research.csv"
+      ],
+      "denyWrite": [
+        "./.env",
+        "./private/order-research.csv"
+      ]
+    }
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(Edit|Write|MultiEdit|NotebookEdit|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/workshop/hooks/check.sh\" claude",
+            "timeout": 120,
+            "statusMessage": "編集後の composer check"
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/workshop/hooks/check.sh\" claude",
+            "timeout": 120,
+            "statusMessage": "編集後の composer check"
+          }
+        ]
+      }
+    ]
+  }
+}
