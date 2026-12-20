@@ -1,0 +1,20 @@
+parameters:
+    level: 3
+    paths:
+        - src
+        - public
+        - database
+        - bin
+        - templates
+        - tests
+    # require 元が渡す画面変数だけは、個別ファイルの解析では型を確定できない。
+    ignoreErrors:
+        -
+            message: '#^Variable \$staff might not be defined\.$#'
+            path: src/login-form.php
+        -
+            message: '#^Variable \$title might not be defined\.$#'
+            path: templates/header.php
+        -
+            message: '#^Variable \$confirmation might not be defined\.$#'
+            path: templates/order-confirmation.php
