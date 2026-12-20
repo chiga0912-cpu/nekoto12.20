@@ -8,6 +8,13 @@
     "ext-pdo_mysql": "*"
   },
   "require-dev": {
-    "phpunit/phpunit": "^11.5"
+    "phpunit/phpunit": "^11.5",
+    "phpstan/phpstan": "^2.1"
+  },
+  "scripts": {
+    "check": [
+      "phpunit tests",
+      "phpstan analyse --no-progress"
+    ]
   }
 }

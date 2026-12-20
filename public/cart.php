@@ -20,7 +20,9 @@ if (isPost()) {
         $error = '商品と数量を確認してください。';
     } else {
         $new = $action === 'add' ? ($_SESSION['cart'][$id] ?? 0) + $quantity : $quantity;
-        if ($new > $item['stock']) {
+        if ($new > MAX_QUANTITY_PER_PRODUCT) {
+            $error = '同じ商品は1回のご注文につき' . MAX_QUANTITY_PER_PRODUCT . '個までです。';
+        } elseif ($new > $item['stock']) {
             $error = '在庫を超える数量は指定できません。';
         } else {
             $_SESSION['cart'][$id] = $new;
@@ -51,7 +53,7 @@ pageStart('カート');
     <form class="inline" method="post"><?= csrfField() ?>
         <input type="hidden" name="id" value="<?= $row['id'] ?>">
         <label>数量
-            <input type="number" name="quantity" min="1" max="<?= $row['stock'] ?>" value="<?= $row['quantity'] ?>" required>
+            <input type="number" name="quantity" min="1" max="<?= min((int) $row['stock'], MAX_QUANTITY_PER_PRODUCT) ?>" value="<?= $row['quantity'] ?>" required>
         </label>
         <button name="action" value="set" class="secondary">更新</button>
         <button name="action" value="remove" class="link" formnovalidate>削除</button>
